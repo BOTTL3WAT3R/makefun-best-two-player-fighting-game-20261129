@@ -1,15 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Emberpit Duel — handover program (Node 22, standard library only).
+// The game is this directory's game/ folder: plain static files a desktop
+// browser loads offline (game/index.html plus its game.js module, no library
+// and no network request). This program hands the entry in: it copies game/
+// and screenshots/ from beside this file to the output directory and writes
+// dossier.json there, the summary the judge reads, built with the vendored
+// make.fun library in vendor/makefun-game.ts (copied from the kit unchanged).
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Play-test it by serving game/ with any static server and opening
+// index.html. Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in
+// for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -21,6 +20,17 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Emberpit Duel hands in exactly three screenshots (title, mid-fight, K.O.);
+// say so up front if the folder drifts, so a bad entry is caught locally
+// instead of at the gate.
+const shotNames = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((n) => /\.(png|jpe?g)$/i.test(n)).sort()
+  : [];
+if (shotNames.length < 3 || shotNames.length > 4) {
+  console.error(`Emberpit Duel: expected 3 or 4 screenshots, found ${shotNames.length} (${shotNames.join(', ')})`);
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
